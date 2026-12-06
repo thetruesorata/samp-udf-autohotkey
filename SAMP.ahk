@@ -94,8 +94,8 @@ global SAMP_REMOTEPLAYERDATA_GLOBALPOS      := [0x2A4, 0x17C, 0x120, 0x17C]
 global SAMP_REMOTEPLAYERDATA_POS            := [0x2A4, 0x2A, 0x42, 0x17C]
 ; void CGame::SetCheckpoint(CVector* pPos, CVector* pSize)
 global FUNC_SAMP_SETCHECKPOINT              := [0x9D340, 0x9D3F0, 0xA1C00, 0xA1DE0]
-; TODO verify offset
-global SAMP_CHECKPOINT_ACTIVE               := [0x24, 0x4D, 0x4D, 0x24]
+; CGame::m_checkpoint.m_bEnabled
+global SAMP_CHECKPOINT_ACTIVE               := [0x24, 0x4D, 0x4D, 0x4D]
 
 global SAMP_PLAYER_COLOR_OFFSET 			:= [0x216378, 0x216380, 0x18F6C0, 0x151828]
 
@@ -3575,12 +3575,15 @@ SetCheckpoint(fX, fY, fZ, fSize) {
         ErrorLevel := ERROR_READ_MEMORY
         return false
     }
-    VarSetCapacity(buf, 16, 0)
+    ; pSize is a full CVector: SA:MP uses all three components as the 3D area radii
+    VarSetCapacity(buf, 24, 0)
     NumPut(fX, buf, 0, "Float")
     NumPut(fY, buf, 4, "Float")
     NumPut(fZ, buf, 8, "Float")
     NumPut(fSize, buf, 12, "Float")
-    writeRaw(hGTA, pParam1, &buf, 16)
+    NumPut(fSize, buf, 16, "Float")
+    NumPut(fSize, buf, 20, "Float")
+    writeRaw(hGTA, pParam1, &buf, 24)
     dwLen := 31
     VarSetCapacity(injectData, dwLen, 0)
     NumPut(0xB9, injectData, 0, "UChar")
